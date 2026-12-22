@@ -954,6 +954,13 @@ class HxCmd(object):
             cmd.fail('text="can only turn on lamps when saving reset reads."')
             return
 
+        # If the last ramp was stopped early, the ASIC may still be reading out
+        # its final frame. Leave it alone until it is done (INSTRM-3110).
+        if hasattr(self.sam, 'waitForFrameEnd'):
+            waited = self.sam.waitForFrameEnd()
+            if waited > 0:
+                cmd.inform(f'text="waited {waited:0.1f}s for the ASIC to finish the frame of the stopped ramp"')
+
         if readoutSize is not None:
             cmd.warn(f'text="overriding readout size to cols={readoutSize[0]}, rows={readoutSize[1]}"')
             rowSequence = None
